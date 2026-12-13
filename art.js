@@ -72,7 +72,9 @@ function charm(g,w,x=0,y=0,scale=1,selected=-1,shake=1){
  pos.forEach(([x,y])=>line(g,160,y-17,x,y,4))
  }else line(g,160,64,160,w.text?284:pos.length?pos.at(-1)[1]+pos.at(-1)[2]*.4:120,7)
  if(w.text&&t)line(g,160,263,160,284,5)
- pos.forEach(([x,y,b],i)=>{
+ // えらんでいるパーツは、重なっても見えるように一番上に描く
+ const order=pos.map((_,i)=>i).filter(i=>i!==selected);if(selected>=0&&selected<pos.length)order.push(selected)
+ order.forEach(i=>{let [x,y,b]=pos[i]
  if(t===3&&shake<1){let v=Math.sin(shake*Math.PI)*15;x+=v*Math.sin(shake*22+i);y+=v*Math.cos(shake*19+i)}
  piece(g,w.a[i],x,y,b)
  if(i===selected){g.beginPath();g.arc(x,y,b*.58,0,7);g.lineWidth=3;g.strokeStyle='#d14d77';g.setLineDash([5,5]);g.stroke();g.setLineDash([])}

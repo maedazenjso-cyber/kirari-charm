@@ -122,3 +122,14 @@ function openCapsule(){
  },950+rolling.arr.length*300+250)
 }
 function rollDone(){rollTimers.forEach(clearTimeout);rollTimers=[];rolling=null;M.oncancel=null}
+
+// ---- できた！のお祝い（保存してつけた直後） ----
+function celebrate(o){
+ const box=document.createElement('div');box.className='yay'
+ const bits=range(22).map(i=>'<span style="left:'+(4+i*4.4)+'%;background:'+colors[i%colors.length]+';animation-delay:'+(i%7)*.07+'s;--r:'+(i%2?1:-1)*(200+i*23)+'deg"></span>').join('')
+ box.innerHTML=bits+'<div class=yay-card><b>できた！</b><small>'+esc(o.label||'チャーム')+' を バッグに つけたよ</small></div>'
+ A.parentNode.appendChild(box)
+ ;[84,88,91,96].forEach((n,i)=>setTimeout(()=>note(n,.3),160+i*120))
+ const end=()=>box.remove()
+ box.onclick=end;setTimeout(end,2600)
+}

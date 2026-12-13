@@ -48,3 +48,23 @@ dialog:has(.gacha-fx){outline:none}
 .gacha-fx .drop div{animation:pick .45s cubic-bezier(.3,1.5,.5,1) both}
 @keyframes pick{0%{opacity:0;transform:translateY(-36px) scale(.3) rotate(-25deg)}100%{transform:none}}
 .gacha-fx #gbtns{display:grid;gap:9px;width:100%}
+
+/* できた！のお祝い */
+.yay{position:absolute;inset:0;z-index:5;pointer-events:auto;overflow:hidden;display:grid;place-items:center}
+.yay span{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:confetti 2.2s ease-in forwards}
+@keyframes confetti{to{transform:translateY(105dvh) rotate(var(--r));opacity:.6}}
+.yay-card{background:#fffaf2f2;border:3px solid #fff;border-radius:26px;padding:16px 26px;box-shadow:0 10px 30px #8a4c3a44;animation:yaypop .5s cubic-bezier(.3,1.6,.5,1) both,yayout .4s ease-in 2.2s forwards}
+.yay-card b{display:block;font-size:34px;color:#e14f78;letter-spacing:3px;text-shadow:0 2px #fff}
+@keyframes yaypop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
+@keyframes yayout{to{opacity:0;transform:scale(.9)}}
+@media(prefers-reduced-motion:reduce){.yay span{display:none}}
+
+/* おしごと：お客さん */
+.order{flex:3;display:grid;gap:3px;text-align:left}
+.order b{font-size:15px}
+.say{color:#9b5a55}
+h1+.say{font-size:15px}
+.steps .need{font-size:12px;background:#fff;border-radius:10px;padding:1px 6px;margin-left:3px}
+
+/* 細かい直し：タブの文字が2行に折れないように */
+.tabs button{white-space:nowrap;font-size:clamp(11px,3.5cqw,14px)}
