@@ -76,3 +76,10 @@ dialog #bagClose{max-height:43dvh;object-fit:contain;border-radius:18px}
 .closet #tabs button:last-child{grid-column:auto}
 .closet #tabs button:nth-child(9){order:1;grid-column:span 2}
 .closet #tabs button{font-size:clamp(11px,3.4cqw,14px)}
+
+/* ホーム：ドールが床（じゅうたん）の上に立つように、足もとを舞台の下に合わせる */
+.home .stage{margin-bottom:-6px}
+.home .stage>canvas{object-position:50% 100%}
+.home .stage:after{content:'';position:absolute;left:50%;bottom:0;width:34%;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#7a3e3a55,#7a3e3a22 60%,transparent);z-index:-1;pointer-events:none}
+.home .stage>canvas{filter:drop-shadow(0 3px 2px #8d49321f)}
+.home .goal{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1;background:#fffaf2e8;border:2px solid #fff;border-radius:20px;padding:3px 11px;font-size:12px;white-space:nowrap;box-shadow:0 3px 9px #82482b1f;pointer-events:none}
