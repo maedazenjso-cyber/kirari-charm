@@ -1,6 +1,9 @@
 const $=id=>document.getElementById(id),A=$('app'),M=$('modal'),range=n=>Array.from({length:n},(_,i)=>i),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),titles=['ビーズ','わっか','チェーン','シャカシャカ'],fnames=['まる文字','明朝','筆記体','タイプ'],who=['あおい','れん','みお']
 const starter=d=>({type:0,a:[{id:0},{id:[4,5,6][d]}],text:['AOI','REN','MIO'][d],font:1})
-let state=JSON.parse(localStorage.kirari1||'null')||{players:who.map((name,d)=>({name,d,stock:range(16).map(i=>i<4?9:3),works:[],own:[],mail:[],sent:[],wear:starter(d),g:5,c:5,xp:0})),current:0},me=state.players[state.current],S=state.players
+// 保存の読み込み。ブラウザが保存を許さない環境でも止まらないようにする
+function readLocal(){try{return JSON.parse(localStorage.kirari1||'null')}catch{return null}}
+const bootSave=readLocal(),bootSavedAt=bootSave?.savedAt||0
+let state=bootSave||{players:who.map((name,d)=>({name,d,stock:range(16).map(i=>i<4?9:3),works:[],own:[],mail:[],sent:[],wear:starter(d),g:5,c:5,xp:0})),current:0},me=state.players[state.current],S=state.players
 let timer,ac,beat=0,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7)
 function note(n,len=.19){
  if(!ac||state.mute)return
@@ -9,7 +12,7 @@ function note(n,len=.19){
 document.addEventListener('pointerdown',()=>{if(window.AudioContext&&!state.mute){ac??=new AudioContext();if(ac.state==='suspended')ac.resume();note(81,.08)}},true)
 setInterval(()=>{if(!document.hidden&&ac&&!state.mute){let n=beat++%32;note([72,76,79,83,81,79,76,74,69,72,76,79,77,76,72,67,65,69,72,76,74,72,69,72,67,71,74,79,76,74,71,67][n],.68);if(n%4===0)note([48,52,45,48,41,45,43,47][n/4],1.5)}},410)
 function cheer(){[72,76,79,84].forEach((n,i)=>setTimeout(()=>note(n,.5),100*i))}
-function save(){try{localStorage.kirari1=JSON.stringify(state)}catch{alert('保存できません。空き容量を確認してね')}}
+function save(){state.savedAt=Date.now();try{localStorage.kirari1=JSON.stringify(state)}catch{};window.cloudSave?.()}
 function tip(t){let e=$('msg');e.textContent=t;e.hidden=false;clearTimeout(timer);timer=setTimeout(()=>e.hidden=true,1900)}
 function btn(t,f,k='',off=false){return '<button class="'+k+'" onclick="'+esc(f)+'" '+(off?'disabled':'')+'>'+t+'</button>'}
 function icon(i){return '<i role="img" aria-label="'+names[i]+'" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></i>'}
@@ -55,7 +58,7 @@ function startBagEdit(ok=false){
  if(ok)delete me.draft
  begin(keep.type,{},keep);zoom=true;edit()
 }
-function help(){popup('あそびかた','<p>好きなビーズをタップして、バッグに付けよう。<br>パーツを選んで「かざる」で自分だけのチャームが作れるよ。</p><p>🎟 はガチャ、🎨 は色を変える券。おしごとでもらえるよ。お金はかからないよ。</p><p>左上の名前で遊ぶ人を交代。お願いやプレゼントは同じ端末の中でとどくよ。</p><p>作品はこのブラウザだけに自動保存。サイトデータを消すと消えるよ。</p>'+btn('あそぶ人を選ぶ','profile()','mint'))}
+function help(){popup('あそびかた','<p>好きなビーズをタップして、バッグに付けよう。<br>パーツを選んで「かざる」で自分だけのチャームが作れるよ。</p><p>🎟 はガチャ、🎨 は色を変える券。おしごとでもらえるよ。お金はかからないよ。</p><p>左上の名前で遊ぶ人を交代。お願いやプレゼントは同じ端末の中でとどくよ。</p><p>作品は自動で保存されるよ。同じ Claude のアカウントなら、ほかのスマホでも続きから遊べるよ。</p>'+btn('あそぶ人を選ぶ','profile()','mint'))}
 function profile(){
  popup('だれがあそぶ？','<div class=grid>'+S.map((p,i)=>btn(cv('pr'+i,180,360)+esc(p.name)+'<small>💌 '+p.mail.filter(x=>!x.read).length+' 通</small>','swap('+i+')',p===me?'on':'')).join('')+'</div><p>3人の作品と素材は別々に保存されるよ</p>'+btn('自分の名前や服をかえる','stylePage()'))
  S.forEach((p,i)=>avatar(ctx('pr'+i),p,p.wear,90,0,350))
@@ -318,7 +321,12 @@ function studio(){
  photo(ctx('photo'),people,(works||people.map(p=>p.wear)).map(o=>o&&frameData.hide?{...o,text:''}:o),bg,close)
 }
 function shootPair(i){frameData.other=i;frameData.works=null;studio()}
+async function savePhoto(){
+ const dl=await window.claude?.use?.('downloads').catch(()=>null)
+ if(!dl)return tip('写真を長押しして保存してね')
+ $('photo').toBlob(b=>dl.save({filename:'kirari.png',data:b}).then(()=>tip('保存したよ！')).catch(e=>{if(e?.code!=='declined')tip('写真を長押しして保存してね')}),'image/png')
+}
 function downloadPhoto(){
  let img=$('photo').toDataURL('image/png')
- popup('写真ができたよ','<img style="max-height:53dvh;border-radius:14px" src="'+img+'"><p>iPhone は写真を長押しして保存してね</p><a href="'+img+'" download="kirari.png">画像をダウンロード</a>')
+ popup('写真ができたよ','<img style="max-height:53dvh;border-radius:14px" src="'+img+'"><p>写真を長押ししても保存できるよ</p>'+btn('写真を保存する','savePhoto()','hot'))
 }
