@@ -58,10 +58,10 @@ function startBagEdit(ok=false){
  if(ok)delete me.draft
  begin(keep.type,{},keep);zoom=true;edit()
 }
-function help(){popup('あそびかた','<p>好きなビーズをタップして、バッグに付けよう。<br>パーツを選んで「かざる」で自分だけのチャームが作れるよ。</p><p>🎟 はガチャ、🎨 は色を変える券。おしごとでもらえるよ。お金はかからないよ。</p><p>左上の名前から、ふりがなの有り無しや、家族と交代で遊ぶ設定ができるよ。</p><p>作品は このスマホに 自動で保存されるよ。</p>'+btn('あそぶ人を選ぶ','profile()','mint')+'<small>バージョン 9（12月13日）</small>')}
+function help(){popup('あそびかた','<p>好きなビーズをタップして、バッグに付けよう。<br>パーツを選んで「かざる」で自分だけのチャームが作れるよ。</p><p>🎟 はガチャ、🎨 は色を変える券。おしごとでもらえるよ。お金はかからないよ。</p><p>左上の名前から、ふりがなの有り無しや、家族と交代で遊ぶ設定ができるよ。</p><p>作品は このスマホに 自動で保存されるよ。</p>'+btn('あそぶ人を選ぶ','profile()','mint')+'<small>バージョン 10（12月13日）</small>')}
 function tickets(){popup('2つの券','<div class=card style="text-align:left"><p><b>🎟 ガチャ券</b>　ガチャを1回 回せるよ。いま '+me.g+' 枚</p><p><b>🎨 色かえ券</b>　ビーズやチャームの色を かえるときに 使うよ。いま '+me.c+' 枚</p></div><p>どちらも おしごとで もらえるよ。お金は かからないよ。</p>'+btn('おしごとへ','jobs()','mint'))}
 function profile(){
- popup(state.family?'だれがあそぶ？':'せってい',(state.family?'<div class=grid>'+S.map((p,i)=>btn(cv('pr'+i,180,360)+esc(p.name)+'<small>💌 '+p.mail.filter(x=>!x.read).length+' 通</small>','swap('+i+')',p===me?'on':'')).join('')+'</div><p>3人の作品と素材は別々に保存されるよ</p>':'')+btn('自分の名前や服をかえる','stylePage()')+btn(me.kana===false?'ふりがなを つける':'ふりがなを 消す（大人の人むけ）','me.kana=me.kana===false;save();home();profile()')+btn(state.family?'1人で あそぶ':'家族も いっしょに あそぶ（3人まで）','state.family=!state.family;home();profile()','mint'))
+ popup(state.family?'だれがあそぶ？':'せってい',(state.family?'<div class=grid>'+S.map((p,i)=>btn(cv('pr'+i,180,360)+esc(p.name)+'<small>💌 '+p.mail.filter(x=>!x.read).length+' 通</small>','swap('+i+')',p===me?'on':'')).join('')+'</div><p>3人の作品と素材は別々に保存されるよ</p>':'')+btn('自分の名前や服をかえる','stylePage()')+btn(me.kana===false?'ふりがなを つける':'ふりがなを 消す','me.kana=me.kana===false;save();home();profile()')+btn(state.family?'1人で あそぶ':'家族も いっしょに あそぶ（3人まで）','state.family=!state.family;home();profile()','mint'))
  S.forEach((p,i)=>$('pr'+i)&&avatar(ctx('pr'+i),p,p.wear,90,0,350))
 }
 function swap(i){state.current=i;me=S[i];if(!duo)home()}
@@ -219,7 +219,7 @@ function album(group='works'){
 function viewArt(k,i){popup('思い出',cv('memory',310));draw('memory',me[k][i])}
 function detail(i,fresh=false){
  let o=me.works[i]
- page(head(esc(o.label||titles[o.type]),'album()')+'<div class="card pop">'+row(cv('flat',500),cv('worn',500))+'</div><div class=stage>'+cv('full',540,1024)+'</div>'+btn('📍 つける場所をうごかす','me.wear=me.works['+i+'];spotPage()','tiny spot-link')+row(btn('つけて写真','me.wear=me.works['+i+'];shoot()','mint'),btn('プレゼント','giveTo('+i+')','hot',o.gift))+(o.gift?'<p>もらった作品は大切に使ってね</p>':row(btn('作り直す','revise('+i+')'),btn('ほどく','recycle('+i+')'))))
+ page(head(esc(o.label||titles[o.type]),'album()')+'<div class="card pop">'+row(cv('flat',500),cv('worn',500))+'</div><div class="stage room">'+cv('full',540,1024)+'</div>'+btn('📍 つける場所をうごかす','me.wear=me.works['+i+'];spotPage()','tiny spot-link')+row(btn('つけて写真','me.wear=me.works['+i+'];shoot()','mint'),btn('プレゼント','giveTo('+i+')','hot',o.gift))+(o.gift?'<p>もらった作品は大切に使ってね</p>':row(btn('作り直す','revise('+i+')'),btn('ほどく','recycle('+i+')'))))
  draw('flat',o);photo(ctx('worn'),[me],[o],2,true)
  // つけている作品なら、ドールがゆれて動く。できたてのときはお祝いする
  if(me.wear===o)live('full',me);else avatar(ctx('full'),me,o,270,0,1024)
@@ -272,8 +272,9 @@ function askJob(j){
  return (j===2?req(j).map(i=>names[i]).join('→')+' の順に':req(j).map(i=>names[i]).join('と')+'を入れて')+'、'+minParts[j]+'こ以上'+(x==='text'?'・文字も入れてね':x==='color'?'・どれか1つ色をかえてね':'で作ってね')
 }
 function meets(j){return req(j).every((n,i)=>j===2?w.a[i]?.id===n:w.a.some(a=>a.id===n))&&w.a.length>=minParts[j]&&extraDone(j)}
+function shortJob(j){let x=jobExtra(j);return minParts[j]+'こ以上'+(j===2?'・この順':'')+(x==='text'?'・文字':x==='color'?'・色かえ':'')}
 function jobs(){
- page(head('おしごと')+'<p>お客さんの おねがいに こたえよう。材料は お店のものを使うから、自分の素材は へらないよ</p>'+range(3).map(j=>{let c=customer(j);return btn('<div class=row>'+cv('client'+j,120,172)+'<div class=order><b>'+c.name+'さん</b>　'+'★'.repeat(j+1)+'<small class=say>「'+c.say+'」</small><div>'+req(j).map(icon).join(j===2?'→':'')+'</div><small>'+askJob(j)+'</small><small>お礼 🎟 '+(j+1)+'枚</small></div></div>','job('+j+')')}).join('')+'<p>3件ごとに 🎨 1枚もプレゼント</p>')
+ page(head('おしごと')+'<p>お客さんの おねがいを かなえよう</p>'+range(3).map(j=>{let c=customer(j);return btn('<div class=row>'+cv('client'+j,120,172)+'<div class=order><b>'+c.name+'さん　'+'★'.repeat(j+1)+'</b><small class=say>「'+c.say+'」</small><div>'+req(j).map(icon).join(j===2?'→':'')+'</div><small>'+shortJob(j)+'　🎟 +'+(j+1)+'</small></div></div>','job('+j+')')}).join('')+'<small>材料は お店のもの。3件ごとに 🎨 も もらえるよ</small>')
  range(3).forEach(j=>avatar(ctx('client'+j),customer(j).look,null,60,0,172))
 }
 function job(j){begin(0,{kind:'job',job:j,info:askJob(j)})}

@@ -62,7 +62,7 @@
  }
  let pick=0
  window.welcome=function(){
-  page('<h1>✧ きらりチャーム工房 ✧</h1><div class=card><h2>ようこそ！</h2><p>きみの ドールを えらんでね</p><div class=grid>'+S.map((p,i)=>btn(cv('wl'+i,180,360),'welcomePick('+i+')',i===pick?'on':'')).join('')+'</div></div><div class=card><p>よびかたを きめてね（本名は 入れないでね）</p><input id=nick class=nokana maxlength=8 placeholder="あだ名" value="'+esc(S[pick].name)+'"></div>'+btn('はじめる','welcomeGo()','hot')+btn('大人の人：ふりがな なしで はじめる','welcomeGo(true)','tiny'),'welcome')
+  page('<h1>✧ きらりチャーム工房 ✧</h1><div class=card><h2>ようこそ！</h2><p>きみの ドールを えらんでね</p><div class=grid>'+S.map((p,i)=>btn(cv('wl'+i,180,360),'welcomePick('+i+')',i===pick?'on':'')).join('')+'</div></div><div class=card><p>よびかたを きめてね（本名は 入れないでね）</p><input id=nick class=nokana maxlength=8 placeholder="あだ名" value="'+esc(S[pick].name)+'"></div>'+btn('はじめる','welcomeGo()','hot')+btn('ふりがな なしで はじめる','welcomeGo(true)','tiny'),'welcome')
   S.forEach((p,i)=>avatar(ctx('wl'+i),{...p,wear:null},null,90,0,350))
  }
  window.welcomePick=i=>{let v=$('nick').value;pick=i;welcome();if(v&&!who.includes(v))$('nick').value=v}
@@ -86,5 +86,5 @@
   }
  }
  const commit0=commit
- commit=function(){const first=me.tut===1;commit0();if(first){me.tut=0;save();setTimeout(()=>tip('バッグに ついたよ！ 「お家」で 見てみよう'),2700)}}
+ commit=function(){const first=me.tut===1;commit0();if(first){me.tut=0;save();const here=A.firstElementChild;setTimeout(()=>{if(A.firstElementChild===here&&!M.open)tip('バッグに ついたよ！ 「お家」で 見てみよう')},2700)}}
 }

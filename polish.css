@@ -98,3 +98,9 @@ main.welcome{background:url(room.png) center/100% 100%}
 /* 「完成」をおしてね の合図 */
 .nudge{animation:nudge 1s ease-in-out infinite}
 @keyframes nudge{50%{transform:scale(1.12);box-shadow:0 0 0 6px #ffd1dc,0 4px #be385b}}
+
+/* 作品の画面：ドールがお部屋のじゅうたんに立つ */
+.stage.room{background:url(room.png) center 86%/cover;border:3px solid #fff;border-radius:26px;box-shadow:0 4px 16px #82482b21;overflow:hidden}
+.stage.room>canvas{object-position:50% 96%;height:96%;top:auto;bottom:0;transform:translateX(-50%)}
+/* おしごとの一覧をすっきり */
+.order small{font-size:13px}

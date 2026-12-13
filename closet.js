@@ -133,7 +133,7 @@ const panels=[
  ['鼻・ほほ','nose',['いつもの','ぽっ','そばかす']],
  ['口','lip',['にっこり','わらう','ピンク']],
  ['設定','prefs',[]],['結び方','extra',hairNames],['服の色','clothColor',['もと',...toneNames[1]]],['えり','collar',collarNames],['バッグ','bagStyle',bagStyleNames],['かばん色','bagColor',['もと',...toneNames[2]]]]
-let motionDraft,pin,tryOn,part,stillDraft
+let motionDraft,pin,tryOn,part,stillDraft,closetMore=false
 function resetOutfit(){
  tryOn={...samples[me.d]}
  for(let key in tryOn)if(me[key]!=null)tryOn[key]=me[key]
@@ -156,7 +156,9 @@ function choose(i){
 }
 function dress(){
  tryOn.pin=pin
- $('tabs').innerHTML=panels.map(([n],i)=>btn(n,'closetTab('+i+')',part===i?'on':'')).join('')
+ // かんたん：よく使う4つだけ。くわしく：ぜんぶ
+ const easy=[0,1,10,12],show=closetMore||!easy.includes(part)?panels.map((_,i)=>i):easy
+ $('tabs').innerHTML=show.map(i=>btn(panels[i][0],'closetTab('+i+')',part===i?'on':'')).join('')+btn(closetMore?'かんたん':'くわしく','closetMore=!closetMore;if(!closetMore&&!['+easy+'].includes(part))part=0;dress()','mint')
  const [,key,opts]=panels[part],pics=[0,1,3,5,6,7].includes(part)
  $('settings').hidden=part!==8
  $('motion').innerHTML=row(...['静かに','ゆらゆら','タップも'].map((s,i)=>btn(s,'motionDraft='+i+';stillDraft='+(!i)+';dress()',motionDraft===i?'on':'')))
