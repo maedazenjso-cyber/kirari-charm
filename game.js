@@ -58,7 +58,7 @@ function startBagEdit(ok=false){
  if(ok)delete me.draft
  begin(keep.type,{},keep);zoom=true;edit()
 }
-function help(){popup('あそびかた','<p>好きなビーズをタップして、バッグに付けよう。<br>パーツを選んで「かざる」で自分だけのチャームが作れるよ。</p><p>🎟 はガチャ、🎨 は色を変える券。おしごとでもらえるよ。お金はかからないよ。</p><p>左上の名前で遊ぶ人を交代。お願いやプレゼントは同じ端末の中でとどくよ。</p><p>作品は自動で保存されるよ。同じ Claude のアカウントなら、ほかのスマホでも続きから遊べるよ。</p>'+btn('あそぶ人を選ぶ','profile()','mint')+'<small>バージョン 8（12月13日）</small>')}
+function help(){popup('あそびかた','<p>好きなビーズをタップして、バッグに付けよう。<br>パーツを選んで「かざる」で自分だけのチャームが作れるよ。</p><p>🎟 はガチャ、🎨 は色を変える券。おしごとでもらえるよ。お金はかからないよ。</p><p>左上の名前で遊ぶ人を交代。お願いやプレゼントは同じ端末の中でとどくよ。</p><p>作品は このスマホに 自動で保存されるよ。</p>'+btn('あそぶ人を選ぶ','profile()','mint')+'<small>バージョン 8（12月13日）</small>')}
 function profile(){
  popup('だれがあそぶ？','<div class=grid>'+S.map((p,i)=>btn(cv('pr'+i,180,360)+esc(p.name)+'<small>💌 '+p.mail.filter(x=>!x.read).length+' 通</small>','swap('+i+')',p===me?'on':'')).join('')+'</div><p>3人の作品と素材は別々に保存されるよ</p>'+btn('自分の名前や服をかえる','stylePage()'))
  S.forEach((p,i)=>avatar(ctx('pr'+i),p,p.wear,90,0,350))
@@ -346,7 +346,7 @@ function studio(){
 function shootPair(i){frameData.other=i;frameData.works=null;studio()}
 async function savePhoto(){
  const dl=await window.claude?.use?.('downloads').catch(()=>null)
- if(!dl)return tip('写真を長押しして保存してね')
+ if(!dl){let a=document.createElement('a');a.href=$('photo').toDataURL('image/png');a.download='kirari.png';a.click();return tip('保存したよ！')}
  $('photo').toBlob(b=>dl.save({filename:'kirari.png',data:b}).then(()=>tip('保存したよ！')).catch(e=>{if(e?.code!=='declined')tip('写真を長押しして保存してね')}),'image/png')
 }
 function downloadPhoto(){
