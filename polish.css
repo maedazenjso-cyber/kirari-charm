@@ -83,3 +83,18 @@ dialog #bagClose{max-height:43dvh;object-fit:contain;border-radius:18px}
 .home .stage:after{content:'';position:absolute;left:50%;bottom:0;width:34%;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#7a3e3a55,#7a3e3a22 60%,transparent);z-index:-1;pointer-events:none}
 .home .stage>canvas{filter:drop-shadow(0 3px 2px #8d49321f)}
 .home .goal{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:1;background:#fffaf2e8;border:2px solid #fff;border-radius:20px;padding:3px 11px;font-size:12px;white-space:nowrap;box-shadow:0 3px 9px #82482b1f;pointer-events:none}
+
+/* ふりがな：行の高さを大きく変えないように小さく */
+ruby{ruby-position:over}
+rt{font-size:.5em;line-height:1;letter-spacing:0;font-weight:700;opacity:.85}
+button rt{font-size:.48em}
+
+/* はじめての画面 */
+main.welcome{background:url(room.png) center/100% 100%}
+.welcome h1{color:#a65541;-webkit-text-stroke:5px #fff8e3;paint-order:stroke fill;text-shadow:0 4px 0 #d6905d;margin-top:8px}
+.welcome .grid button{padding:4px}
+.welcome input{font-size:18px}
+
+/* 「完成」をおしてね の合図 */
+.nudge{animation:nudge 1s ease-in-out infinite}
+@keyframes nudge{50%{transform:scale(1.12);box-shadow:0 0 0 6px #ffd1dc,0 4px #be385b}}

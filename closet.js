@@ -178,4 +178,4 @@ function setLook(){
  Object.assign(me,tryOn,{pin,name:$('nick').value.trim().slice(0,5)||me.name})
  state.homeMode=motionDraft;state.still=stillDraft;home()
 }
-Promise.all([dolls,gems,room].map(i=>i.decode())).then(home).catch(()=>A.innerHTML=btn('絵をもう一度よみこむ','location.reload()'))
+Promise.all([dolls,gems,room].map(i=>i.decode())).then(()=>home()).catch(()=>A.innerHTML=btn('絵をもう一度よみこむ','location.reload()'))
