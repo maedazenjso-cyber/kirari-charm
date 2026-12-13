@@ -32,12 +32,32 @@ function ring(g,x,y,r){
 function layout(w){
  let a=w.a,n=a.length,total=a.reduce((s,p)=>s+(p.id<4?39:68),0),k=Math.min(1.4,204/(total||1)),y=69
  return a.map((p,i)=>{
- let size=(p.id<4?39:68)*k,b=2*Math.PI*i/n
- if(w.type===1)return [160+93*Math.sin(b),166-93*Math.cos(b),Math.min(91,510/Math.max(1,n))*(p.id<4?.72:1)]
- if(w.type===2)return [160+(i%2?1:-1)*(38+8*Math.sin(i)),88+172*(i+.5)/n,Math.min(p.id<4?48:80,310/n)]
- if(w.type===3)return [160+Math.cos(i*2.4)*Math.sqrt(i)*31,166+Math.sin(i*2.4)*Math.sqrt(i)*31,Math.min(68,150/Math.sqrt(n))]
- y+=size;return [160,y-size/2,size]
+ let size=(p.id<4?39:68)*k,b=2*Math.PI*i/n,spot
+ if(w.type===1)spot=[160+93*Math.sin(b),166-93*Math.cos(b),Math.min(91,510/Math.max(1,n))*(p.id<4?.72:1)]
+ else if(w.type===2)spot=[160+(i%2?1:-1)*(38+8*Math.sin(i)),88+172*(i+.5)/n,Math.min(p.id<4?48:80,310/n)]
+ else if(w.type===3)spot=[160+Math.cos(i*2.4)*Math.sqrt(i)*31,166+Math.sin(i*2.4)*Math.sqrt(i)*31,Math.min(68,150/Math.sqrt(n))]
+ else{y+=size;return [160,y-size/2,size]}
+ // わっか・チェーン・シャカシャカは、指で動かした場所（p.x, p.y）があればそこに置く
+ if(Number.isFinite(p.x)&&Number.isFinite(p.y))spot=placeOn(w,p.x,p.y,spot[2])
+ return spot
  })
+}
+// 型ごとに置ける範囲へおさめる（320四方の作業台の座標）
+function placeOn(w,x,y,size){
+ if(w.type===1){
+  // わっかの上ならどこでも（輪にそってすべらせる）
+  let dx=x-160,dy=y-166,d=Math.hypot(dx,dy)
+  if(d<1){dx=0;dy=-1;d=1}
+  return [160+93*dx/d,166+93*dy/d,size]
+ }
+ if(w.type===2)return [Math.min(258,Math.max(62,x)),Math.min(w.text?250:268,Math.max(86,y)),size]
+ if(w.type===3){
+  // シャカシャカの丸の中ならどこでも
+  let dx=x-160,dy=y-166,d=Math.hypot(dx,dy),r=Math.max(0,100-size*.45)
+  if(d>r){dx*=r/d;dy*=r/d}
+  return [160+dx,166+dy,size]
+ }
+ return [x,y,size]
 }
 function charm(g,w,x=0,y=0,scale=1,selected=-1,shake=1){
  g.save();g.translate(x,y);g.scale(scale,scale)

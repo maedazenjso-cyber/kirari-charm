@@ -83,23 +83,43 @@ function edit(){
  let pos=$('parts')?.scrollLeft||0,scroll=$('tray')?.scrollTop||0,p=w.a[sel],txt=mode.info||titles[w.type]+'　'+w.a.length+'/8'
  if(!mode.kind)me.draft={w:copy(w),m:mode}
  page('<header>'+btn('もどる','exitEdit()','tiny')+'<b style="font-size:15px">'+(mode.kind==='try'?'おためし':esc(txt))+'</b>'+btn('完成','finish()','on',!w.a.length)+'</header><div class="stage desk">'+cv('design',720)+'<button class=corner onclick="undo()" '+(!hist.length?'disabled':'')+'>↶ 1つ前</button><button class=corner onclick="zoom=!zoom;edit()">'+(zoom?'作る':'試着')+'</button></div><div class=strip id=parts>'+(w.a.length?w.a.map((a,i)=>btn(cv('mini'+i,100),'sel='+i+';edit()',sel===i?'on':'')).join(''):'下の素材をタップしてね')+'</div><div class="row tools">'+[['左へ','reorder(sel-1)',sel<=0],['右へ','reorder(sel+1)',sel<0||sel===w.a.length-1],['外す','removeOne()',!p],['かざる','decorate()',!p],['色','paint()',!p],['文字','letter()',false]].map(([t,f,d])=>btn(t,f,t==='かざる'?'mint':'',d)).join('')+'</div><div class="row tabs">'+['ビーズ','チャーム','どうぶつ','おやつ','マイ'].map((n,i)=>btn(n,'tab='+i+';edit()',tab===i?'on':'')).join('')+'</div><div class=tray id=tray></div><small>'+(mode.kind==='job'?'注文　'+askJob(mode.job)+'（材料は無料）':mode.kind?'専用の材料で作れるよ': '🎨 色かえ '+charge()+' 枚使用予定 ／ 持っている券 '+me.c+' 枚')+'</small>','edit')
- let g=ctx('design')
- if(w.type===3&&!zoom){
- let el=$('design')
- el.addEventListener('pointerdown',()=>{let time=performance.now()
- function shake(t){if(!el.isConnected)return
+ let g=ctx('design'),el=$('design')
+ const shakeCharm=()=>{let time=performance.now()
+ function shake(t){if(!el.isConnected||drag?.moved)return
  let u=Math.min(1,(t-time)/1200)
  g.clearRect(0,0,720,720);charm(g,w,0,0,2.25,sel,u)
  if(u<1)requestAnimationFrame(shake)}
- requestAnimationFrame(shake)})
- }
+ requestAnimationFrame(shake)}
  if(zoom)photo(g,[me],[w],2,true)
  else{
  charm(g,w,0,0,2.25,sel)
- let pick=e=>{let r=e.currentTarget.getBoundingClientRect(),size=Math.min(r.width,r.height),x=(e.clientX-r.x-r.width/2)*320/size+160,y=(e.clientY-r.y-r.height/2)*320/size+160
- return layout(w).findIndex(([a,b,z])=>Math.hypot(x-a,y-b)<z*.64)}
- $('design').onpointerdown=e=>{drag=pick(e);e.currentTarget.setPointerCapture(e.pointerId)}
- $('design').onpointerup=e=>{let i=pick(e);if(drag>=0){sel=drag;if(i>=0&&i!==sel)reorder(i);else edit()}drag=-1}
+ const point=e=>{let r=el.getBoundingClientRect(),size=Math.min(r.width,r.height);return [(e.clientX-r.x-r.width/2)*320/size+160,(e.clientY-r.y-r.height/2)*320/size+160]}
+ const pick=e=>{let [x,y]=point(e);return layout(w).findIndex(([a,b,z])=>Math.hypot(x-a,y-b)<z*.64)}
+ // ビーズは通す順番を入れかえる。わっか・チェーン・シャカシャカは指で好きな場所へ動かせる
+ const free=w.type>0
+ el.onpointerdown=e=>{
+  let i=pick(e)
+  if(i<0){drag=null;if(w.type===3)shakeCharm();return}
+  const [x,y]=point(e),[px,py]=layout(w)[i]
+  drag={i,before:copy(w),sel,dx:px-x,dy:py-y,start:[x,y],moved:false}
+  el.setPointerCapture(e.pointerId)
+ }
+ el.onpointermove=e=>{
+  if(!drag||!free)return
+  const [x,y]=point(e)
+  if(!drag.moved&&Math.hypot(x-drag.start[0],y-drag.start[1])<4)return
+  drag.moved=true
+  const p=w.a[drag.i],[nx,ny]=placeOn(w,x+drag.dx,y+drag.dy,layout(w)[drag.i][2])
+  p.x=Math.round(nx*10)/10;p.y=Math.round(ny*10)/10
+  g.clearRect(0,0,720,720);charm(g,w,0,0,2.25,drag.i)
+ }
+ el.onpointerup=el.onpointercancel=e=>{
+  const d=drag;drag=null
+  if(!d)return
+  if(d.moved){hist.push([d.before,d.sel]);sel=d.i;note(74,.12);return edit()}
+  if(free){sel=d.i;return edit()}
+  let i=pick(e);sel=d.i;if(i>=0&&i!==sel)reorder(i);else edit()
+ }
  }
  w.a.forEach((a,i)=>piece(ctx('mini'+i),a,46,54,78))
  $('parts').scrollLeft=pos;if(sel>=0)$('parts').children[sel].scrollIntoView({block:'nearest',inline:'nearest'})
@@ -123,6 +143,7 @@ function add(i){
  if(a.deco!=null&&left(a.deco)<1+(a.id===a.deco))return tip('かざりが足りないよ')
  note(67+w.a.length*2);zoom=false
  change(()=>{w.a.push(a);sel=w.a.length-1})
+ if(w.type&&w.a.length===1)tip('おいたパーツは 指でうごかせるよ')
 }
 function trims(){return [7,15,6,4,...(lv()>=5?[5,12]:[]),...(lv()>=6?[0,13]:[])]}
 function decorate(){
