@@ -64,6 +64,22 @@ function charm(g,w,x=0,y=0,scale=1,selected=-1,shake=1){
  }g.restore()
 }
 const anchors=[[332,415,586],[777,838,447],[1240,1282,620]]
+// Where a charm may hang on each outfit's bag (atlas px): top-left, top-right, bottom-left corners.
+// The crossbody bag is tilted, so each area is a parallelogram that follows the bag.
+const spotArea=[[[254,578],[419,578],[254,715]],[[692,400],[853,362],[719,500]],[[1150,586],[1318,586],[1150,733]]]
+const clamp01=x=>Math.min(1,Math.max(0,x))
+function spotPoint(d,u,v){const [[x,y],[x1,y1],[x2,y2]]=spotArea[d];return [x+u*(x1-x)+v*(x2-x),y+u*(y1-y)+v*(y2-y)]}
+function spotUV(d,X,Y){
+ const [[x,y],[x1,y1],[x2,y2]]=spotArea[d],a=x1-x,b=x2-x,c=y1-y,e=y2-y,det=a*e-b*c,dx=X-x,dy=Y-y
+ return [(e*dx-b*dy)/det,(a*dy-c*dx)/det]
+}
+const spotHome=anchors.map(([,x,y],d)=>spotUV(d,x,y).map(clamp01))
+// p.spot is [u,v] (0-1) inside the area, so it carries over when the outfit changes.
+function anchorOf(p){
+ const [mid,ax,ay]=anchors[p.d],s=p.spot
+ if(!Array.isArray(s)||s.length!==2||!s.every(Number.isFinite))return [mid,ax,ay]
+ return [mid,...spotPoint(p.d,clamp01(s[0]),clamp01(s[1]))]
+}
 const cuts=[[110,542],[563,982],[1010,1460]]
 const hairColors=['#754631','#40302c','#a76b39','#6c354d','#b18250','#595481']
 const clothColors=['#698cc0','#cf789c','#75a691','#946bab','#c9a070','#717b98']
@@ -192,7 +208,7 @@ function photo(g,people,works,bg,close){
  g.save();g.beginPath();g.rect(i*each,0,each,H);g.clip()
  let h=Math.min(H*.91,each*2.08),x=(i+.5)*each
  if(close){
- let [mid,ax,ay]=anchors[p.d];h=each*3.2
+ let [mid,ax,ay]=anchorOf(p);h=each*3.2
  avatar(g,p,works[i],x-(ax-mid-48)*h/1024,H*.47-(ay+81)*h/1024,h)
  }else avatar(g,p,works[i],x,H*.5-h/2,h)
  g.restore()

@@ -33,7 +33,8 @@ function openOnBag(){
  popup('バッグのチャーム',cv('bagClose',640)+
   (gift?'<p>もらった作品はそのまま。色ちがいを作ろう。</p>':'<p>つけたまま、色やかざりをかえられるよ。</p>')+
   btn(gift?'おそろいを作る':'色やかざりをかえる','startBagEdit()','hot')+
-  row(btn('新しくつくる','types()','mint'),btn('写真をとる','shoot(true)')))
+  btn('📍 つける場所をうごかす','spotPage()','mint')+
+  row(btn('新しくつくる','types()'),btn('写真をとる','shoot(true)')))
  photo(ctx('bagClose'),[me],[me.wear],1,true)
 }
 function startBagEdit(ok=false){
@@ -189,7 +190,7 @@ function album(group='works'){
 function viewArt(k,i){popup('思い出',cv('memory',310));draw('memory',me[k][i])}
 function detail(i){
  let o=me.works[i]
- page(head(esc(o.label||titles[o.type]),'album()')+'<div class="card pop">'+row(cv('flat',500),cv('worn',500))+'</div><div class=stage>'+cv('full',540,1024)+'</div>'+row(btn('つけて写真','me.wear=me.works['+i+'];shoot()','mint'),btn('プレゼント','giveTo('+i+')','hot',o.gift))+(o.gift?'<p>もらった作品は大切に使ってね</p>':row(btn('作り直す','revise('+i+')'),btn('素材にもどす','recycle('+i+')'))))
+ page(head(esc(o.label||titles[o.type]),'album()')+'<div class="card pop">'+row(cv('flat',500),cv('worn',500))+'</div><div class=stage>'+cv('full',540,1024)+'</div>'+btn('📍 つける場所をうごかす','me.wear=me.works['+i+'];spotPage()','tiny spot-link')+row(btn('つけて写真','me.wear=me.works['+i+'];shoot()','mint'),btn('プレゼント','giveTo('+i+')','hot',o.gift))+(o.gift?'<p>もらった作品は大切に使ってね</p>':row(btn('作り直す','revise('+i+')'),btn('素材にもどす','recycle('+i+')'))))
  draw('flat',o);photo(ctx('worn'),[me],[o],2,true);avatar(ctx('full'),me,o,270,0,1024)
 }
 function revise(i){
@@ -218,10 +219,7 @@ function exchange(i,j){if(tradable(i)<5||i===j)return;me.stock[i]-=5;me.stock[j]
 function gacha(){
  page(head('素材ガチャ')+'<h1>キラキラを集めよう</h1><div class=tag>🎟 ガチャ券 '+me.g+' 枚</div><p>1枚で5こ！　どれが出るかな？</p><div class="grid two">'+['ビーズ','ハートと星','どうぶつ','おやつと王かん'].map((n,i)=>btn('<div style="font-size:24px">'+range(4).map(k=>icon(i*4+k)).join('')+'</div>'+n+'<small>🎟 1 枚</small>','roll('+i+')','',!me.g)).join('')+'</div>'+btn('おしごとで券をもらう','jobs()','mint')+btn('素材箱を見る','stock()'))
 }
-function roll(k){
- if(!me.g)return;me.g--;let arr=range(5).map(()=>k*4+Math.floor(Math.random()*4));arr.forEach(i=>me.stock[i]++);gacha();cheer()
- popup('5こ 手に入れたよ！','<div class="drop">'+arr.map((n,i)=>'<div style="animation-delay:'+i*.13+'s">'+icon(n)+'<small>'+names[n]+'</small></div>').join('')+'</div>'+btn('さっそく作る','types()','hot'))
-}
+// roll() はガチャの演出つきで fx.js にある
 const tasks=[[0,4,8,12,5,6,3,14],[5,0,6,7,13,4,8,1],[1,5,7,2,0,9,6,3]]
 function req(j){let a=tasks[j],n=me.xp%8;return range(j+1).map(k=>a[(n+k)%8])}
 function askJob(j){return req(j).map(i=>names[i]).join('・')+(j===2?' の順':' を使う')}

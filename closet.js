@@ -69,7 +69,7 @@ function layer(p,face){
  let item=[c,left];layers.set(key,item);return item
 }
 function pose(g,p,w,x,y,h,time=0,tap=0){
- let [mid,ax,ay]=anchors[p.d],s=h/1024,[hx,hy]=heads[p.hair??p.d],[nx,ny]=heads[p.d]
+ let [mid,ax,ay]=anchorOf(p),s=h/1024,[hx,hy]=heads[p.hair??p.d],[nx,ny]=heads[p.d]
  let wave=Math.sin(time*1.51),lift=2.6*Math.sin(time*2.1)
  g.save();g.translate(x,y+lift*s);g.scale(s,s);g.translate(0,975);g.rotate(.008*wave);g.translate(-mid,-975)
  let [body,bx]=layer(p,false),[face,fx]=layer(p,true)
@@ -110,7 +110,7 @@ function live(id,person,zoom=false,setting){
  if(id==='model')el.parentNode.onclick=e=>{
  if(e.target!==el.parentNode&&e.target!==el&&!e.target.classList.contains('spark'))return
  const box=el.getBoundingClientRect(),dy=(e.clientY-box.top-box.height/2)/Math.min(box.height/1060,box.width/560)+530
- if(still||Math.abs(dy-anchors[me.d][2]-55)<88)openOnBag()
+ if(still||Math.abs(dy-anchorOf(me)[2]-55)<88)openOnBag()
  else if(state.homeMode!==1){hit=performance.now();note(88)}
  }
 }
@@ -137,7 +137,7 @@ let motionDraft,pin,tryOn,part,stillDraft
 function resetOutfit(){
  tryOn={...samples[me.d]}
  for(let key in tryOn)if(me[key]!=null)tryOn[key]=me[key]
- pin=me.pin??null;tryOn.pin=pin
+ pin=me.pin??null;tryOn.pin=pin;tryOn.spot=me.spot??null
  stillDraft=state.still??!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  motionDraft=stillDraft?0:state.homeMode||2;$('nick').value=me.name;dress()
 }
